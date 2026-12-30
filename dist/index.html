@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#04070d" />
+    <meta name="description" content="AEROSTRIKE // VANGUARD — a premium open-world fifth-generation fighter jet simulator. Free flight, time trials, city runs and landing challenges across a procedural coastal world." />
+    <title>AEROSTRIKE // VANGUARD — Open World Fighter Jet Simulator</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%235fe7ff' d='M32 4 40 26 60 36 40 38 36 52 32 44 28 52 24 38 4 36 24 26z'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-0X-X9mgi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B6Qljo10.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="3D flight simulator viewport"></canvas>
+      <canvas id="hud" aria-hidden="true"></canvas>
+      <div id="vignette"></div>
+      <div id="flash"></div>
+
+      <!-- ================================================================ -->
+      <!-- LOADING                                                          -->
+      <!-- ================================================================ -->
+      <div id="loading" class="layer">
+        <div class="loading-grid"></div>
+        <div class="loading-inner">
+          <div class="brand-mark xl" aria-hidden="true">
+            <svg viewBox="0 0 64 64"><path d="M32 4 40 26 60 36 40 38 36 52 32 44 28 52 24 38 4 36 24 26z" fill="currentColor"/><path d="M32 14 35 30 32 36 29 30z" fill="#04070d" opacity=".55"/></svg>
+          </div>
+          <div class="loading-kicker">TACTICAL AIR SYSTEMS <i>//</i> BUILD 4.2</div>
+          <h1 class="loading-title">AEROSTRIKE <em>VANGUARD</em></h1>
+          <div class="load-track"><div id="load-fill"></div></div>
+          <div class="load-meta"><span id="load-text">BOOTING AVIONICS</span><span id="load-pct">0%</span></div>
+          <div class="load-tip" id="load-tip">VANGUARD AIRBASE · SECTOR 07 · COASTAL THEATER</div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- MAIN MENU                                                        -->
+      <!-- ================================================================ -->
+      <div id="menu" class="layer hidden">
+        <div class="menu-shade"></div>
+        <div class="menu-topline"></div>
+
+        <header class="menu-header">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64"><path d="M32 4 40 26 60 36 40 38 36 52 32 44 28 52 24 38 4 36 24 26z" fill="currentColor"/></svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-kicker">TACTICAL AIR SYSTEMS</span>
+              <span class="brand-name">AEROSTRIKE <em>// VANGUARD</em></span>
+            </div>
+          </div>
+          <div class="header-right">
+            <span class="header-tag">OPEN WORLD FLIGHT SIMULATOR</span>
+            <button id="menu-sound" class="icon-btn" aria-label="Toggle sound" title="Sound (M)">
+              <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8v2a6 6 0 0 1 0 12v2a8 8 0 0 0 0-16z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <aside class="panel missions-panel">
+          <div class="panel-head">
+            <span class="eyebrow">OPERATIONS</span>
+            <h2>SELECT DEPLOYMENT</h2>
+          </div>
+          <div id="mission-list" class="mission-list" role="listbox" aria-label="Missions"></div>
+          <div class="panel-foot">
+            <div class="foot-title"><span class="eyebrow">FLIGHT CONTROLS</span></div>
+            <div class="key-grid">
+              <span><kbd>W</kbd><kbd>S</kbd> Pitch</span>
+              <span><kbd>A</kbd><kbd>D</kbd> Roll</span>
+              <span><kbd>Q</kbd><kbd>E</kbd> Rudder</span>
+              <span><kbd>SHIFT</kbd>/<kbd>Z</kbd> Throttle</span>
+              <span><kbd>F</kbd> Afterburner</span>
+              <span><kbd>SPACE</kbd> Airbrake</span>
+              <span><kbd>G</kbd> Gear</span>
+              <span><kbd>C</kbd> Camera</span>
+            </div>
+          </div>
+        </aside>
+
+        <aside class="panel config-panel">
+          <div class="config-block">
+            <div class="block-head"><span class="eyebrow">CONDITIONS</span><span id="env-desc" class="block-note">Clear · Unlimited visibility</span></div>
+            <div id="env-list" class="chip-grid" role="listbox" aria-label="Environment"></div>
+          </div>
+          <div class="config-block">
+            <div class="block-head"><span class="eyebrow">AIRFRAME</span><span class="block-note" id="variant-note">BALANCED</span></div>
+            <div id="variant-list" class="variant-list" role="listbox" aria-label="Airframe"></div>
+          </div>
+          <div class="config-block">
+            <div class="block-head"><span class="eyebrow">LIVERY</span><span class="block-note" id="livery-name">ARCTIC GHOST</span></div>
+            <div id="livery-list" class="livery-list" role="listbox" aria-label="Livery"></div>
+          </div>
+          <button id="launch-btn" class="launch-btn" aria-label="Start">
+            <span class="launch-glow"></span>
+            <span class="launch-copy">
+              <span class="launch-label">LAUNCH</span>
+              <span class="launch-sub" id="launch-sub">FREE FLIGHT</span>
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </aside>
+
+        <div class="center-caption">
+          <div class="cc-index" id="cc-index">AIRFRAME 01 / 03</div>
+          <div class="cc-name" id="cc-name">NIGHTHAWK</div>
+          <div class="cc-role" id="cc-role">MULTIROLE STEALTH FIGHTER</div>
+          <div class="cc-stats" id="cc-stats"></div>
+        </div>
+
+        <div class="menu-hint" id="menu-hint">DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM <i>·</i> SPACE FOR AUTO-ORBIT</div>
+
+        <div class="model-controls" id="model-controls" role="toolbar" aria-label="Aircraft model view controls">
+          <span class="mc-label" aria-hidden="true">VIEW</span>
+          <button type="button" id="mc-rot-l" class="mc-btn" title="Rotate model left" aria-label="Rotate model left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" id="mc-auto" class="mc-btn mc-toggle active" title="Toggle auto-orbit (Space)" aria-label="Auto-orbit" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="4.6" transform="rotate(-24 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+            <span>AUTO</span>
+          </button>
+          <button type="button" id="mc-rot-r" class="mc-btn" title="Rotate model right" aria-label="Rotate model right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="mc-divider" aria-hidden="true"></span>
+          <button type="button" id="mc-zoom-out" class="mc-btn" title="Zoom out (−)" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span id="mc-zoom-val" class="mc-readout" aria-label="Zoom level" aria-live="polite">100%</span>
+          <button type="button" id="mc-zoom-in" class="mc-btn" title="Zoom in (+)" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <span class="mc-divider" aria-hidden="true"></span>
+          <button type="button" id="mc-reset" class="mc-btn" title="Reset view (R)" aria-label="Reset model view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- IN-FLIGHT UI (DOM PART)                                          -->
+      <!-- ================================================================ -->
+      <div id="hud-ui" class="hidden">
+        <section id="mission-panel" class="hud-card">
+          <div class="mp-top"><span id="mp-op" class="eyebrow">OP // FREE FLIGHT</span><span id="mp-diff" class="tag">OPEN WORLD</span></div>
+          <h3 id="mp-title">FREE FLIGHT</h3>
+          <p id="mp-objective">Unrestricted patrol over the Vanguard operations area.</p>
+          <div class="mp-stats">
+            <div class="mp-stat"><span class="k">TIME</span><span class="v" id="mp-time">00:00</span></div>
+            <div class="mp-stat"><span class="k" id="mp-prog-k">PROGRESS</span><span class="v" id="mp-prog-v">0 / 0</span></div>
+          </div>
+          <div class="mp-bar"><div id="mp-bar-fill"></div></div>
+        </section>
+
+        <section id="status-panel" class="hud-card slim">
+          <div class="sp-row"><span class="k">AIRFRAME</span><span class="v" id="sp-health">100%</span></div>
+          <div class="sp-bar"><div id="sp-health-fill"></div></div>
+          <div class="sp-chips">
+            <span id="sp-gear" class="chip">GEAR DN</span>
+            <span id="sp-cam" class="chip">CHASE CAM</span>
+          </div>
+        </section>
+
+        <div id="warnings" aria-live="assertive"></div>
+        <div id="toasts" aria-live="polite"></div>
+
+        <div class="hud-buttons">
+          <button id="btn-cam" class="icon-btn" title="Camera (C)" aria-label="Camera">
+            <svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm15 3 5-3v10l-5-3v-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btn-sound" class="icon-btn" title="Sound (M)" aria-label="Sound">
+            <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8v2a6 6 0 0 1 0 12v2a8 8 0 0 0 0-16z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z" fill="currentColor"/></svg>
+          </button>
+        </div>
+
+        <div id="touch-ui" aria-hidden="true">
+          <div id="joystick"><div id="joystick-ring"></div><div id="joystick-knob"></div><span class="joy-label">PITCH / ROLL</span></div>
+          <div id="touch-extra">
+            <button class="tbtn small" data-act="yawL">YAW ◀</button>
+            <button class="tbtn small" data-act="yawR">YAW ▶</button>
+          </div>
+          <div id="touch-right">
+            <div id="throttle-wrap">
+              <span class="t-label">THR</span>
+              <div id="throttle-track"><div id="throttle-fill"></div><div id="throttle-thumb"></div></div>
+              <span id="throttle-val">70%</span>
+            </div>
+            <div class="tbtn-col">
+              <button class="tbtn ab" data-act="ab">AFTER<br>BURNER</button>
+              <button class="tbtn" data-act="brake">AIR<br>BRAKE</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- PAUSE                                                            -->
+      <!-- ================================================================ -->
+      <div id="pause" class="layer hidden">
+        <div class="modal glass">
+          <span class="eyebrow">SIMULATION SUSPENDED</span>
+          <h2>PAUSED</h2>
+          <div class="modal-actions">
+            <button id="pause-resume" class="btn primary">RESUME</button>
+            <button id="pause-restart" class="btn">RESTART</button>
+            <button id="pause-menu" class="btn ghost">HANGAR</button>
+          </div>
+          <div class="settings-row">
+            <label class="slider-field">
+              <span>CONTROL RESPONSE <b id="sens-val">1.00</b></span>
+              <input id="sens-range" type="range" min="0.6" max="1.5" step="0.05" value="1" />
+            </label>
+            <label class="slider-field">
+              <span>MASTER VOLUME <b id="vol-val">60%</b></span>
+              <input id="vol-range" type="range" min="0" max="1" step="0.05" value="0.6" />
+            </label>
+          </div>
+          <div class="controls-grid">
+            <div><kbd>W</kbd><kbd>S</kbd><span>Pitch — pull up / push down</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd><span>Roll left / right</span></div>
+            <div><kbd>Q</kbd><kbd>E</kbd><span>Rudder / nosewheel steering</span></div>
+            <div><kbd>SHIFT</kbd><kbd>Z</kbd><span>Throttle up / down</span></div>
+            <div><kbd>F</kbd><span>Afterburner (hold)</span></div>
+            <div><kbd>SPACE</kbd><span>Airbrake / wheel brakes</span></div>
+            <div><kbd>G</kbd><span>Landing gear</span></div>
+            <div><kbd>C</kbd><span>Chase / cockpit / orbit camera</span></div>
+            <div><kbd>R</kbd><span>Restart deployment</span></div>
+            <div><kbd>M</kbd><span>Mute audio</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================ -->
+      <!-- RESULT                                                           -->
+      <!-- ================================================================ -->
+      <div id="result" class="layer hidden">
+        <div class="modal glass result-modal">
+          <span class="eyebrow" id="res-kicker">AFTER ACTION REPORT</span>
+          <h2 id="res-title">MISSION COMPLETE</h2>
+          <p id="res-sub"></p>
+          <div class="rank-badge" id="res-rank"><span id="res-rank-letter">S</span><small>RANK</small></div>
+          <div class="result-stats" id="res-stats"></div>
+          <div class="modal-actions">
+            <button id="res-retry" class="btn primary">RETRY</button>
+            <button id="res-next" class="btn">FREE FLIGHT</button>
+            <button id="res-menu" class="btn ghost">HANGAR</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fatal" class="layer hidden">
+        <div class="loading-inner">
+          <div class="brand-mark xl"><svg viewBox="0 0 64 64"><path d="M32 4 40 26 60 36 40 38 36 52 32 44 28 52 24 38 4 36 24 26z" fill="currentColor"/></svg></div>
+          <h1 class="loading-title">RENDERER <em>OFFLINE</em></h1>
+          <p id="fatal-text">WebGL 2 is required to run this simulator.</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
