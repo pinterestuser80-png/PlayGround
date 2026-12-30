@@ -18,6 +18,7 @@ const _va = new THREE.Vector3(), _vb = new THREE.Vector3();
 const _local = new THREE.Vector3(), _rw = new THREE.Vector3(), _cp = new THREE.Vector3();
 const _pv = new THREE.Vector3(), _imp = new THREE.Vector3(), _tq = new THREE.Vector3();
 const _vt = new THREE.Vector3(), _right = new THREE.Vector3();
+const _cf = new THREE.Vector3(), _cu = new THREE.Vector3();
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e1 = new THREE.Euler();
 const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp;
 
@@ -247,8 +248,10 @@ export class Simulation {
     } else if (id === 'storm') {
       aerial: {
         const stall = c.stallSpeed;
-        airborne(-980, 330, 460, -Math.PI / 2 + 0.19, 1.72, 0.68, false, 0);
-        this.throttle = 0.68;
+        // Extra entry speed and power to offset the strong tailwind so the
+        // squall is challenging without stalling the instant it begins.
+        airborne(-980, 330, 460, -Math.PI / 2 + 0.19, 2.08, 0.85, false, 0);
+        this.throttle = 0.85;
         this._after(0.8, () => this.radio('Meridian Tower: severe squall line over the field. Extreme turbulence reported. Good luck.', 'TOWER', 'warn'));
       }
     } else if (id === 'stress') {
@@ -335,8 +338,9 @@ export class Simulation {
   _chaseTargets(outPos, outLook, outUp) {
     const s = this.state, c = this.cfg;
     const q = s.quat, R = c.radius, L = c.length, dist = c.cameraDist;
-    const fwd = _v1.set(0, 0, -1).applyQuaternion(q);
-    const up = _v2.set(0, 1, 0).applyQuaternion(q);
+    // Dedicated temps: callers pass _v1/_v2/_v3 as outPos/outLook/outUp.
+    const fwd = _cf.set(0, 0, -1).applyQuaternion(q);
+    const up = _cu.set(0, 1, 0).applyQuaternion(q);
     const speedFrac = clamp(s.airspeed / (c.stallSpeed * 3.2), 0, 1.2);
     if (this.inspect) {
       // X-ray inspection orbit, slightly above and to the side
@@ -360,6 +364,9 @@ export class Simulation {
     // classic chase camera
     const far = dist * (1 + speedFrac * 0.1);
     outPos.set(0, R * 1.55 + 0.8 + far * 0.15, far).applyQuaternion(q).add(s.pos);
+    // Keep the camera above the aircraft even in steep climbs (the offset
+    // rotates with pitch, which would otherwise swing it underneath).
+    outPos.y = Math.max(outPos.y, s.pos.y + R * 1.2 + far * 0.1);
     outLook.copy(s.pos).addScaledVector(fwd, far * 0.5).addScaledVector(up, R * 0.45 + 0.4);
     outUp.copy(Y_AXIS).lerp(up, 0.27 + speedFrac * 0.08).normalize(); return 54 + speedFrac * 7;
   }
@@ -566,9 +573,10 @@ export class Simulation {
     const alive = [];
     let thrust = 0, yawTorque = 0, rollTorque = 0;
     const perEngine = this.model.engines.length ? c.maxThrust / this.model.engines.length : 0;
-    // Thrust is scaled up slightly so every aircraft can get airborne inside
-    // the 1,080 m coastal runway (real airliners need 2.5–3 km at MTOW).
-    const THRUST_SCALE = 1.5;
+    // Thrust is scaled up so every aircraft can get airborne inside the
+    // 1,080 m coastal runway (real airliners need 2.5–3 km at MTOW). Heavy
+    // jets get a little extra so their long takeoff rolls still fit.
+    const THRUST_SCALE = c.mass > 60000 ? 2.0 : 1.5;
     for (const e of this.model.engines) {
       if (!e.alive) continue;
       const comp = this.comp[`engine${e.index}`];
@@ -1610,8 +1618,8 @@ export class Simulation {
     const kt = s.airspeed * 1.94384;
     const t = this.time, latch = this.warnLatch;
     if (this.mode === 'flight' && !s.onGround) {
-      if (s.stalled) warn.push('STALL');
-      else if (kt > 4 && kt < c.stallSpeed * 1.94384 * 1.08) warn.push('LOW SPEED');
+      if (s.stalled && s.agl > 1.5) warn.push('STALL');
+      else if (kt > 4 && s.agl > 1.5 && kt < c.stallSpeed * 1.94384 * 1.08) warn.push('LOW SPEED');
       const look = Math.max(45, s.airspeed * 3.2);
       const tAhead = this.world.groundHeight(s.pos.x + fwd.x * look, s.pos.z + fwd.z * look);
       const futureY = s.pos.y + s.vel.y * 2.0;
