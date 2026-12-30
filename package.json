@@ -1,0 +1,21 @@
+{
+  "name": "plane-crash-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hard Impact — Plane Crash Simulator. A realistic 3D aviation physics and destruction sandbox for web, Android and iOS.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 0.0.0.0 --port 3000"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.5",
+    "@fontsource/inter": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

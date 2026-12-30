@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1016" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Hard Impact — a realistic 3D plane crash and aviation physics sandbox. Ten aircraft, six scenarios, fully procedural destruction." />
+  <title>Hard Impact — Plane Crash Simulator</title>
+  <script type="module" crossorigin src="/assets/index-JwlfK8Pp.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Gr6iQa69.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="3D flight simulator viewport"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ===================== LOADING ===================== -->
+  <div id="loading">
+    <div class="load-inner">
+      <div class="load-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L38 24 L59 34 L59 39 L38 33 L36 51 L44 57 L44 60 L32 56 L20 60 L20 57 L28 51 L26 33 L5 39 L5 34 L26 24 Z"/></svg>
+      </div>
+      <div class="load-title">HARD IMPACT</div>
+      <div class="load-sub">PLANE CRASH SIMULATOR</div>
+      <div class="load-bar"><i id="load-fill"></i></div>
+      <div class="load-status" id="load-status">BUILDING COASTLINE…</div>
+    </div>
+  </div>
+
+  <!-- ===================== MENU ===================== -->
+  <div id="menu" class="screen hidden">
+    <header class="menu-top">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 L38 24 L59 34 L59 39 L38 33 L36 51 L44 57 L44 60 L32 56 L20 60 L20 57 L28 51 L26 33 L5 39 L5 34 L26 24 Z"/></svg></span>
+        <div class="brand-text"><strong>HARD IMPACT</strong><span>PLANE CRASH SIMULATOR</span></div>
+      </div>
+      <div class="menu-top-actions">
+        <button id="btn-help" class="ghost-btn" type="button"><span>CONTROLS</span></button>
+        <button id="btn-mute-menu" class="ghost-btn icon-only" type="button" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" class="ico-sound-on"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15zM14 3.2v2.1a6.8 6.8 0 0 1 0 13.4v2.1a8.9 8.9 0 0 0 0-17.6z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> AVIATION DISASTER SANDBOX</div>
+        <h1>HARD<br><span>IMPACT</span></h1>
+        <p class="lede">Ten flyable aircraft. Six ways to bend the rules of gravity. Take off, push the airframe past its limits, and see who walks away from the landing.</p>
+        <div class="hero-tags">
+          <span>10 AIRCRAFT</span><span>6 SCENARIOS</span><span>FULL DESTRUCTION</span>
+        </div>
+        <div class="hero-cta">
+          <button id="btn-start" class="primary-btn" type="button">
+            <span class="cta-label"><b>START FLIGHT</b><small id="cta-sub">AeroLine 480 · Coastal Discovery</small></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="hero-hint">No install · Runs in your browser · Touch &amp; keyboard ready</div>
+      </div>
+
+      <div class="hero-aircraft" aria-live="polite">
+        <div class="ha-top">
+          <span class="ha-code" id="ha-code">AL-480</span>
+          <span class="ha-maker" id="ha-maker">AeroLine Industries</span>
+        </div>
+        <div class="ha-name" id="ha-name">AeroLine 480</div>
+        <div class="ha-klass" id="ha-klass">LARGE PASSENGER AIRLINER</div>
+        <p class="ha-tag" id="ha-tag">Four engines. Three decks of trouble.</p>
+      </div>
+    </section>
+
+    <section class="hangar">
+      <div class="panel aircraft-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="num">01</span> SELECT AIRCRAFT</div>
+          <div class="panel-nav">
+            <span class="count" id="ac-count">04 / 10</span>
+            <button id="ac-prev" class="nav-btn" type="button" aria-label="Previous aircraft">‹</button>
+            <button id="ac-next" class="nav-btn" type="button" aria-label="Next aircraft">›</button>
+          </div>
+        </div>
+        <div id="aircraft-strip" class="aircraft-strip" role="listbox" aria-label="Aircraft"></div>
+        <div class="aircraft-detail">
+          <div class="ad-left">
+            <p class="ad-desc" id="ac-desc"></p>
+            <div class="spec-grid" id="ac-specs"></div>
+          </div>
+          <div class="ad-right">
+            <div class="stat-row"><span>SPEED</span><div class="bar"><i id="stat-speed"></i></div><b id="stat-speed-v">0</b></div>
+            <div class="stat-row"><span>WEIGHT</span><div class="bar"><i id="stat-weight"></i></div><b id="stat-weight-v">0</b></div>
+            <div class="stat-row"><span>AGILITY</span><div class="bar"><i id="stat-agility"></i></div><b id="stat-agility-v">0</b></div>
+            <div class="stat-row"><span>CAPACITY</span><div class="bar"><i id="stat-capacity"></i></div><b id="stat-capacity-v">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel scenario-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="num">02</span> SELECT SCENARIO</div>
+          <div class="panel-note" id="sc-count">6 MISSIONS</div>
+        </div>
+        <div id="scenario-strip" class="scenario-strip" role="listbox" aria-label="Scenarios"></div>
+        <div class="scenario-detail">
+          <p id="sc-blurb"></p>
+          <div class="sc-cond"><span class="signal"></span><span id="sc-cond"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="menu-foot">
+      <span><kbd>DRAG</kbd> to fly · <kbd>TOUCH</kbd> controls on mobile</span>
+      <span class="foot-mid">PROCEDURAL WORLD · MERIDIAN COAST</span>
+      <span>Built with Three.js</span>
+    </footer>
+  </div>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-id glass">
+        <span class="hud-tag" id="hud-sc-tag">FREE FLIGHT</span>
+        <div class="hud-id-main">
+          <strong id="hud-ac-name">AeroLine 480</strong>
+          <span class="hud-sc-name" id="hud-sc-name">Coastal Discovery</span>
+        </div>
+        <span class="status-pill" id="hud-status">ON GROUND</span>
+      </div>
+
+      <div class="hud-center">
+        <div class="compass glass">
+          <div class="compass-window"><div id="compass-strip"></div><i class="compass-mark"></i></div>
+          <div class="compass-read"><b id="hud-hdg">090°</b><span id="hud-card">E</span></div>
+        </div>
+        <div id="warnings" class="warnings"></div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn" data-act="inspect" type="button" title="X-Ray view (X)"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5.25 3.8 8.7 9 10 5.2-1.3 9-4.75 9-10V6l-9-4zm0 5v10M7 9h10M7 13h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>X-RAY</span></button>
+        <button class="hud-btn" data-act="camera" type="button" title="Camera (C)"><svg viewBox="0 0 24 24"><path d="M3 7h4l1.5-2h7L17 7h4v12H3V7zm9 3.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>CAM</span></button>
+        <button class="hud-btn" data-act="gear" type="button" title="Landing gear (G)"><i class="led" id="led-gear"></i><span>GEAR</span></button>
+        <button class="hud-btn" data-act="flaps" type="button" title="Flaps (V)"><i class="led dim" id="led-flaps"></i><span>FLAPS</span></button>
+        <button class="hud-btn only-touch" data-act="brake" type="button" title="Wheel brakes (Space)"><span>BRAKE</span></button>
+        <button class="hud-btn" data-act="manifest" type="button" title="Manifest"><span>CREW</span></button>
+        <button class="hud-btn" data-act="pause" type="button" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>PAUSE</span></button>
+      </div>
+    </div>
+
+    <!-- radio -->
+    <div id="radio-log" class="radio-log" aria-live="polite"></div>
+
+    <!-- flight instruments -->
+    <div class="hud-left glass">
+      <div class="inst-main">
+        <div class="inst-label">AIRSPEED <em>KT</em></div>
+        <div class="inst-value"><span id="inst-kt">0</span></div>
+        <div class="inst-sub"><span id="inst-mach">GS 0 KT</span><i class="spd-bar"><b id="inst-kt-bar"></b></i></div>
+      </div>
+      <div class="inst-main">
+        <div class="inst-label">ALTITUDE <em>FT</em></div>
+        <div class="inst-value"><span id="inst-alt">0</span></div>
+        <div class="inst-sub"><span id="inst-agl">AGL 0 FT</span><i class="spd-bar alt"><b id="inst-alt-bar"></b></i></div>
+      </div>
+      <div class="inst-grid">
+        <div><label>V / S</label><b id="inst-vs">0</b><small>FPM</small></div>
+        <div><label>G LOAD</label><b id="inst-g">1.0</b><small>G</small></div>
+        <div><label>THROTTLE</label><b id="inst-thr">0</b><small>%</small></div>
+        <div><label>STALL</label><b id="inst-stall">0</b><small>KT</small></div>
+      </div>
+      <div class="inst-thr"><i><b id="inst-thr-bar"></b></i></div>
+    </div>
+
+    <!-- airframe status -->
+    <div class="hud-right glass">
+      <div class="hr-head"><span>AIRFRAME</span><b id="hr-hull">100%</b></div>
+      <div id="comp-list" class="comp-list"></div>
+      <div class="hr-foot"><span>SOULS ABOARD</span><b id="hr-souls">0</b></div>
+    </div>
+
+    <!-- desktop control hints -->
+    <div class="hud-hints" id="hud-hints">
+      <span><kbd>W</kbd><kbd>S</kbd> PITCH</span>
+      <span><kbd>A</kbd><kbd>D</kbd> ROLL</span>
+      <span><kbd>Q</kbd><kbd>E</kbd> RUDDER</span>
+      <span><kbd>R</kbd><kbd>F</kbd> THROTTLE</span>
+      <span><kbd>G</kbd> GEAR</span>
+      <span><kbd>V</kbd> FLAPS</span>
+      <span><kbd>SPACE</kbd> BRAKES</span>
+      <span><kbd>C</kbd> CAM</span>
+      <span><kbd>X</kbd> X-RAY</span>
+    </div>
+
+    <!-- touch controls -->
+    <div class="touch-ui" id="touch-ui">
+      <div class="stick-zone">
+        <div class="stick" id="stick">
+          <div class="stick-ring"></div>
+          <div class="stick-nub" id="stick-nub"></div>
+          <span class="stick-tag">PITCH<br>ROLL</span>
+        </div>
+        <div class="yaw-btns">
+          <button type="button" class="touch-btn" id="yaw-left">◀ RUD</button>
+          <button type="button" class="touch-btn" id="yaw-right">RUD ▶</button>
+        </div>
+      </div>
+      <div class="throttle-zone">
+        <button type="button" class="touch-btn brake-btn" id="touch-brake">BRAKE</button>
+        <div class="thr-slider" id="thr-slider">
+          <div class="thr-track"><i id="thr-fill"></i></div>
+          <div class="thr-knob" id="thr-knob"></div>
+          <span class="thr-label">THR</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts"></div>
+
+    <!-- manifest drawer -->
+    <aside id="manifest-drawer" class="drawer hidden">
+      <div class="drawer-head">
+        <div><span class="num">PAX</span> MANIFEST <b id="man-total">0</b></div>
+        <button id="manifest-close" class="nav-btn" type="button" aria-label="Close manifest">×</button>
+      </div>
+      <div class="man-summary" id="man-summary"></div>
+      <div class="man-list" id="man-list"></div>
+    </aside>
+  </div>
+
+  <!-- ===================== PAUSE MODAL ===================== -->
+  <div id="pause-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-kicker">FLIGHT PAUSED</div>
+      <h2>Holding pattern</h2>
+      <p class="modal-sub" id="pause-sub">AeroLine 480 · Coastal Discovery</p>
+      <div class="pause-grid">
+        <button id="btn-resume" class="primary-btn small" type="button"><span class="cta-label"><b>RESUME FLIGHT</b></span></button>
+        <button id="btn-restart" class="ghost-btn big" type="button">RESTART SCENARIO</button>
+        <button id="btn-hangar" class="ghost-btn big" type="button">RETURN TO HANGAR</button>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">GRAPHICS QUALITY</div>
+        <div class="seg-control" id="quality-control">
+          <button type="button" data-q="high">HIGH</button>
+          <button type="button" data-q="medium">MEDIUM</button>
+          <button type="button" data-q="low">LOW</button>
+        </div>
+      </div>
+      <div class="modal-controls">
+        <div><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd><span>Pitch (S pulls up)</span></div>
+        <div><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd><span>Roll</span></div>
+        <div><kbd>Q</kbd><kbd>E</kbd><span>Rudder / nosewheel steering</span></div>
+        <div><kbd>R</kbd><kbd>F</kbd> or <kbd>SHIFT</kbd><kbd>CTRL</kbd><span>Throttle up / down</span></div>
+        <div><kbd>SPACE</kbd><span>Wheel brakes</span></div>
+        <div><kbd>G</kbd><kbd>V</kbd><span>Landing gear / flaps</span></div>
+        <div><kbd>C</kbd><kbd>X</kbd><span>Camera / X-ray view</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HELP / CONTROLS MODAL ===================== -->
+  <div id="help-modal" class="modal hidden">
+    <div class="modal-card wide">
+      <button class="modal-close" id="help-close" type="button" aria-label="Close">×</button>
+      <div class="modal-kicker">FLIGHT MANUAL</div>
+      <h2>How to fly (and how to break things)</h2>
+      <div class="help-cols">
+        <div>
+          <div class="modal-section-title">KEYBOARD — DESKTOP</div>
+          <div class="modal-controls">
+            <div><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd><span>Pitch — S / ↓ pulls the nose up</span></div>
+            <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>Roll left / right</span></div>
+            <div><kbd>Q</kbd><kbd>E</kbd><span>Rudder &amp; nosewheel steering</span></div>
+            <div><kbd>R</kbd><kbd>F</kbd> or <kbd>SHIFT</kbd><kbd>CTRL</kbd><span>Throttle up / down</span></div>
+            <div><kbd>SPACE</kbd><span>Wheel brakes</span></div>
+            <div><kbd>G</kbd> <kbd>V</kbd><span>Landing gear / flaps</span></div>
+            <div><kbd>C</kbd> <kbd>X</kbd><span>Cycle camera / X-ray cutaway</span></div>
+            <div><kbd>ESC</kbd> <kbd>P</kbd><span>Pause</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="modal-section-title">TOUCH — MOBILE</div>
+          <div class="help-list">
+            <p><b>Left stick</b> Drag to pitch and roll. Pull down to raise the nose.</p>
+            <p><b>RUD buttons</b> Rudder and nosewheel steering.</p>
+            <p><b>Throttle slider</b> Drag up for full power. Hold <b>BRAKE</b> to stop on the ground.</p>
+            <p><b>Top bar</b> X-Ray, camera, gear, flaps, crew manifest and pause.</p>
+          </div>
+          <div class="modal-section-title" style="margin-top:16px">FLIGHT TIPS</div>
+          <div class="help-list">
+            <p><b>Takeoff:</b> full throttle, keep straight with rudder, ease back at ~stall speed + 15 kt.</p>
+            <p><b>Landing:</b> gear down, flaps full, cross the threshold at stall speed + 20%, flare gently. Under 450 ft/min is a greaser.</p>
+            <p><b>Stress test:</b> pull hard above the G limit and watch the wings flex, crack and fail.</p>
+          </div>
+        </div>
+      </div>
+      <div class="help-foot">
+        <span>Damage is procedural and non-graphic. Passenger conditions are reported as OK, INJURED or CRITICAL.</span>
+        <button id="help-ok" class="primary-btn small" type="button"><span class="cta-label"><b>GOT IT</b></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS MODAL ===================== -->
+  <div id="results-modal" class="modal hidden">
+    <div class="modal-card results-card">
+      <div class="res-head">
+        <div>
+          <div class="modal-kicker" id="res-kicker">FLIGHT COMPLETE</div>
+          <h2 id="res-title">LANDED</h2>
+          <p class="modal-sub" id="res-sub">AeroLine 480 · Coastal Discovery</p>
+        </div>
+        <div class="res-badge" id="res-badge">SAFE</div>
+      </div>
+      <p class="res-reason" id="res-reason"></p>
+      <div class="res-stats" id="res-stats"></div>
+      <div class="res-manifest">
+        <div class="res-man-head">
+          <span>MANIFEST REPORT</span>
+          <div class="res-counts" id="res-counts"></div>
+        </div>
+        <div class="res-man-list" id="res-man-list"></div>
+      </div>
+      <div class="res-actions">
+        <button id="btn-again" class="primary-btn small" type="button"><span class="cta-label"><b>FLY AGAIN</b></span></button>
+        <button id="btn-results-hangar" class="ghost-btn big" type="button">CHANGE AIRCRAFT</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
