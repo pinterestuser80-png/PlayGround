@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#081120" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Harris County Police Simulator</title>
+    <script type="module" crossorigin src="./assets/index-DW_JV7UC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-VuaGKJfc.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="Harris County 3D game world"></canvas>
+      <div id="vignette"></div>
+
+      <!-- ============ LOADING ============ -->
+      <div id="loading" class="loading-screen">
+        <div class="loading-inner">
+          <div class="loading-badge">
+            <span class="lb-star">★</span>
+            <span class="lb-text">HCP</span>
+          </div>
+          <div class="loading-title">HARRIS COUNTY</div>
+          <div class="loading-sub">POLICE SIMULATOR</div>
+          <div class="loading-bar"><i id="loadingFill"></i></div>
+          <div id="loadingText" class="loading-text">Initializing radio systems…</div>
+        </div>
+      </div>
+
+      <!-- ============ MAIN MENU ============ -->
+      <div id="menu" class="menu-screen hidden">
+        <div class="menu-shade"></div>
+        <header class="menu-top">
+          <div class="menu-brand">
+            <div class="menu-shield"><span>★</span><small>HCP</small></div>
+            <div>
+              <div class="eyebrow">HARRIS COUNTY • TEXAS</div>
+              <div class="menu-brand-title">POLICE SIMULATOR</div>
+            </div>
+          </div>
+          <div class="menu-top-actions">
+            <button id="menuCareerTop" class="chip-btn">CAREER</button>
+            <button id="menuSettingsTop" class="chip-btn">SETTINGS</button>
+          </div>
+        </header>
+        <div class="menu-hero">
+          <div class="hero-tag"><i></i> PATROL DIVISION • HOUSTON, TX</div>
+          <h1 class="hero-title">PROTECT. SERVE.<br /><em>OWN THE NIGHT.</em></h1>
+          <p class="hero-desc">Step into the boots of an HCP officer. Work CAD calls, run traffic stops, collect evidence, make arrests and book suspects across a living open-world Harris County.</p>
+          <div class="menu-actions">
+            <button id="menuStart" class="btn btn-primary btn-hero"><span id="menuStartLabel">START SHIFT</span><span class="btn-arrow">→</span></button>
+            <div class="menu-secondary-row">
+              <button id="menuGarage" class="btn btn-ghost">GARAGE</button>
+              <button id="menuCareer" class="btn btn-ghost">CAREER</button>
+              <button id="menuSettings" class="btn btn-ghost">SETTINGS</button>
+            </div>
+          </div>
+          <div id="menuProfile" class="menu-profile"></div>
+        </div>
+        <footer class="menu-foot">
+          <span>Desktop: WASD drive • Mouse look • F enter/exit • E interact • T traffic stop • Q lights • G siren</span>
+          <span>Mobile: Touch controls • Drag to look</span>
+        </footer>
+      </div>
+
+      <!-- ============ HUD ============ -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="hud-id">
+              <div class="hud-shield"><span>★</span></div>
+              <div class="hud-id-text">
+                <div class="hud-unit" id="hudUnit">UNIT 2A-14</div>
+                <div class="hud-rank"><span id="hudRank">Recruit</span> <span class="sep">•</span> <span id="hudName">J. Carter</span></div>
+              </div>
+            </div>
+            <div class="hud-xp"><div class="xp-track"><i id="hudXpFill"></i></div><span id="hudXpText">0 / 250 XP</span></div>
+            <div class="hud-meta">
+              <span id="hudClock">2:00 PM</span><i></i><span id="hudDate">Shift 1</span><i></i><span id="hudDistrict">Police HQ</span>
+            </div>
+          </div>
+          <div class="hud-right">
+            <div class="hud-right-top">
+              <div class="money-chip"><span class="money-dot">$</span><span id="hudMoney">500</span></div>
+              <button id="btnPause" class="icon-btn" aria-label="Pause menu"><span></span><span></span><span></span></button>
+            </div>
+            <div class="minimap-wrap">
+              <canvas id="minimap" width="220" height="220"></canvas>
+              <div class="minimap-north">N</div>
+              <div class="minimap-district" id="minimapDistrict">HQ</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hudCallCard" class="call-card hidden"></div>
+        <div id="hudCustody" class="custody-chip hidden"></div>
+
+        <div id="toastStack" class="toast-stack"></div>
+        <div id="radioTicker" class="radio-ticker hidden"><span class="radio-icon">◉</span><span id="radioTickerText"></span></div>
+        <div id="prompt" class="prompt hidden"></div>
+
+        <div id="speedo" class="speedo hidden">
+          <div class="speedo-main"><span id="speedValue">0</span><small>MPH</small></div>
+          <div class="speedo-side">
+            <div class="speedo-gear" id="speedGear">P</div>
+            <div class="speedo-lights">
+              <span class="ind" id="indLights">LGT</span>
+              <span class="ind" id="indSiren">SRN</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="controls" class="controls">
+          <div id="joyZone" class="joy-zone hidden">
+            <div class="joy-ring"></div>
+            <div id="joyKnob" class="joy-knob"></div>
+            <div class="joy-hint">MOVE</div>
+          </div>
+          <div id="touchPad" class="touch-pad hidden">
+            <button class="tbtn tb-siren" id="btnSiren" data-key="G"><span class="tb-ico">◈</span><small>SIREN</small></button>
+            <button class="tbtn tb-lights" id="btnLights" data-key="Q"><span class="tb-ico">✦</span><small>LIGHTS</small></button>
+            <button class="tbtn tb-stop" id="btnTStop" data-key="T"><span class="tb-ico">▣</span><small>STOP</small></button>
+            <button class="tbtn tb-horn" id="btnHorn" data-key="H"><span class="tb-ico">♒</span><small>HORN</small></button>
+            <button class="tbtn tb-cad" id="btnCad" data-key="C"><span class="tb-ico">▤</span><small>CAD</small></button>
+            <button class="tbtn tb-primary" id="btnPrimary" data-key="E"><span id="btnPrimaryText">ENTER</span></button>
+          </div>
+        </div>
+        <div id="desktopHints" class="desktop-hints">
+          <span><b>F</b> Enter / Exit</span>
+          <span><b>E</b> Interact</span>
+          <span><b>T</b> Traffic Stop</span>
+          <span><b>Q</b> Lights</span>
+          <span><b>G</b> Siren</span>
+          <span><b>C</b> CAD</span>
+          <span><b>H</b> Horn</span>
+          <span><b>Esc</b> Pause</span>
+        </div>
+      </div>
+
+      <!-- ============ MODAL ROOT ============ -->
+      <div id="modalRoot" class="modal-root hidden">
+        <div class="modal-backdrop" id="modalBackdrop"></div>
+        <div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true"></div>
+      </div>
+    </div>
+  </body>
+</html>
